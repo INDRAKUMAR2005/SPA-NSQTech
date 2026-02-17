@@ -1,0 +1,129 @@
+<div class="row pt-4">
+    <div class="col-lg-8 mb-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center py-3 border-0">
+                <div>
+                    <h5 class="fw-bold m-0 text-dark">User Management</h5>
+                    <small class="text-muted">Manage system access and roles</small>
+                </div>
+                <div class="d-flex align-items-center bg-light rounded-pill px-3 py-1">
+                    <label class="me-2 text-muted small fw-bold text-nowrap">API Delay:</label>
+                    <input type="number"
+                        class="form-control form-control-sm border-0 bg-transparent text-primary fw-bold"
+                        style="width: 70px;" [(ngModel)]="delay" placeholder="0">
+                    <span class="text-muted small me-2">ms</span>
+                    <button class="btn btn-sm btn-primary rounded-circle" style="width: 30px; height: 30px; padding: 0;"
+                        (click)="loadUsers()" [disabled]="loading">
+                        <i class="bi bi-arrow-clockwise" [ngClass]="{'fa-spin': loading}"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="card-body p-0">
+                <div *ngIf="loading" class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-2 text-muted small">Processing...</p>
+                </div>
+
+                <div class="table-responsive" *ngIf="!loading">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light">
+                            <tr class="text-muted small text-uppercase">
+                                <th class="ps-4">ID</th>
+                                <th>Username</th>
+                                <th>Role</th>
+                                <th>Details</th>
+                                <th class="text-end pe-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let user of users">
+                                <td class="ps-4 text-muted">#{{ user.id }}</td>
+                                <td class="fw-bold text-dark">
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-light rounded-circle p-2 me-2 text-primary d-flex align-items-center justify-content-center"
+                                            style="width: 35px; height: 35px;">
+                                            <i class="bi bi-person-fill"></i>
+                                        </div>
+                                        {{ user.username }}
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge rounded-pill fw-normal px-3"
+                                        [ngClass]="{'bg-primary bg-opacity-10 text-primary': user.role === 'Admin', 'bg-secondary bg-opacity-10 text-dark': user.role === 'General User'}">
+                                        {{ user.role }}
+                                    </span>
+                                </td>
+                                <td class="text-muted small text-truncate" style="max-width: 150px;">{{ user.details }}
+                                </td>
+                                <td class="text-end pe-4">
+                                    <button class="btn btn-sm btn-link text-primary me-1" (click)="editUser(user)"
+                                        title="Edit">
+                                        <i class="bi bi-pencil-square fs-6"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-link text-danger" (click)="deleteUser(user.id)"
+                                        title="Delete">
+                                        <i class="bi bi-trash fs-6"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4 mb-4">
+        <div class="card border-0 shadow-lg bg-primary text-white h-100"
+            style="background: linear-gradient(135deg, #4361ee 0%, #3f37c9 100%);">
+            <div class="card-header border-0 bg-transparent pt-4 pb-0">
+                <h5 class="fw-bold mb-0"><i class="bi bi-person-plus me-2"></i>{{ isEditing ? 'Edit User' : 'Add New
+                    User' }}</h5>
+                <p class="text-white-50 small mt-1">Enter user details below</p>
+            </div>
+            <div class="card-body">
+                <form (ngSubmit)="onSubmit()">
+                    <div class="mb-3">
+                        <label class="form-label small text-uppercase text-white-50 fw-bold">Username</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white bg-opacity-10 border-0 text-white"><i
+                                    class="bi bi-person"></i></span>
+                            <input type="text"
+                                class="form-control border-0 bg-white bg-opacity-25 text-white placeholder-white"
+                                [(ngModel)]="newUser.username" name="username" placeholder="jdoe" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small text-uppercase text-white-50 fw-bold">Role</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white bg-opacity-10 border-0 text-white"><i
+                                    class="bi bi-shield"></i></span>
+                            <select class="form-select border-0 bg-white bg-opacity-25 text-white"
+                                [(ngModel)]="newUser.role" name="role" required>
+                                <option value="General User" class="text-dark">General User</option>
+                                <option value="Admin" class="text-dark">Admin</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label small text-uppercase text-white-50 fw-bold">Details</label>
+                        <textarea class="form-control border-0 bg-white bg-opacity-25 text-white placeholder-white"
+                            [(ngModel)]="newUser.details" name="details" rows="3"
+                            placeholder="Additional info..."></textarea>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-light fw-bold text-primary shadow-sm"
+                            [disabled]="!newUser.username">
+                            {{ isEditing ? 'Update User' : 'Create User' }}
+                        </button>
+                        <button type="button" class="btn btn-outline-light btn-sm mt-2" (click)="resetForm()"
+                            *ngIf="isEditing">Cancel Edit</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,88 @@
+<div class="row pt-4" *ngIf="currentUser">
+    <!-- Profile Side -->
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body text-center p-4">
+                <div class="mb-4">
+                    <div
+                        class="d-inline-block bg-primary bg-opacity-10 p-4 rounded-circle text-primary position-relative">
+                        <i class="bi bi-person-fill display-4"></i>
+                        <span
+                            class="position-absolute top-0 start-100 translate-middle p-2 bg-success border border-light rounded-circle">
+                            <span class="visually-hidden">Active</span>
+                        </span>
+                    </div>
+                </div>
+                <h4 class="fw-bold mb-1">{{ currentUser.username }}</h4>
+                <p class="text-muted mb-3 badge bg-light text-dark border">{{ currentUser.role }}</p>
+
+                <div class="text-start mt-4 pt-4 border-top">
+                    <h6 class="text-uppercase text-muted small fw-bold mb-3">User Details</h6>
+                    <p class="mb-2"><i class="bi bi-card-text me-2 text-primary"></i> {{ currentUser.details }}</p>
+                    <p class="mb-0"><i class="bi bi-fingerprint me-2 text-primary"></i> ID: #{{ currentUser.id }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Records Side -->
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center py-3 border-0">
+                <h5 class="fw-bold m-0"><i class="bi bi-files me-2 text-primary"></i>Access Records</h5>
+                <button class="btn btn-outline-primary btn-sm rounded-pill px-3" (click)="ngOnInit()">
+                    <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+                </button>
+            </div>
+            <div class="card-body p-0">
+                <div *ngIf="loading" class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-2 text-muted small">Fetching records...</p>
+                </div>
+
+                <div *ngIf="!loading && records.length === 0" class="alert alert-light m-3 text-center">
+                    <i class="bi bi-inbox fs-1 text-muted d-block mb-2"></i>
+                    No records found for this user.
+                </div>
+
+                <div class="table-responsive" *ngIf="!loading && records.length > 0">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light">
+                            <tr class="text-muted small text-uppercase">
+                                <th class="ps-4">Record ID</th>
+                                <th>Description</th>
+                                <th>Sensitivity</th>
+                                <th class="text-end pe-4">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let record of records">
+                                <td class="ps-4 fw-bold text-secondary">#{{ record.id }}</td>
+                                <td class="fw-medium">{{ record.data }}</td>
+                                <td>
+                                    <span class="badge rounded-pill fw-normal px-3 py-2" [ngClass]="{
+                    'bg-success bg-opacity-10 text-success': record.accessLevel === 'Public',
+                    'bg-warning bg-opacity-10 text-dark': record.accessLevel === 'Level 1',
+                    'bg-danger bg-opacity-10 text-danger': record.accessLevel === 'Level 2'
+                  }">
+                                        <i class="bi me-1" [ngClass]="{
+                    'bi-unlock': record.accessLevel === 'Public',
+                    'bi-shield-lock': record.accessLevel === 'Level 1',
+                    'bi-shield-fill-x': record.accessLevel === 'Level 2'
+                  }"></i>
+                                        {{ record.accessLevel }}
+                                    </span>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <i class="bi bi-check-circle-fill text-success"></i>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
